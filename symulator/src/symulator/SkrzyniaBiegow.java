@@ -5,10 +5,27 @@ public class SkrzyniaBiegow extends Komponent {
     private int iloscBiegow;
     private int aktualnePrzelozenie =1;
     private Sprzeglo sprzeglo =  new Sprzeglo();
+    SkrzyniaBiegow() {}
+
+    SkrzyniaBiegow(int aktualnyPrzebieg, int iloscBiegow, int aktualnePrzelozenie,
+                   Sprzeglo sprzeglo) {
+        this.aktualnyPrzebieg = aktualnyPrzebieg;
+        this.iloscBiegow = iloscBiegow;
+        this.aktualnePrzelozenie = aktualnePrzelozenie;
+        this.sprzeglo = sprzeglo;
+    }
 
     public void zwiekszBieg() {
         if(sprzeglo.getStanSprzegla() == true) {
-            if (aktualnePrzelozenie>=1 || aktualnePrzelozenie==-1) aktualnePrzelozenie++;
+            if (aktualnePrzelozenie>=1 && aktualnePrzelozenie<iloscBiegow) {
+                aktualnePrzelozenie++;
+            }
+            else if(aktualnePrzelozenie==-1) {
+                aktualnePrzelozenie += 2;
+            }
+        }
+        else {
+            throw new IllegalStateException("Sprzeglo nie jest wcisniete");
         }
     }
 
@@ -19,9 +36,13 @@ public class SkrzyniaBiegow extends Komponent {
                 aktualnePrzelozenie--;
             }
         }
+        else {
+            throw new IllegalStateException("Sprzeglo nie jest wcisniete");
+        }
     }
 
     public int getAktualnyPrzelozenie() {
         return aktualnePrzelozenie;
     }
+
 }

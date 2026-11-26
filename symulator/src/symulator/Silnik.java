@@ -15,6 +15,20 @@ public class Silnik extends Komponent {
         this.obroty=0;
     }
 
+    public void zwiekszObroty(int ile) {
+        if (obroty != 0) {
+            this.obroty += ile;
+        }
+    }
+
+    public void zmniejszObroty(int ile) {
+        if (obroty > ile) {
+            this.obroty -= ile;
+        }
+    }
+
 
 
 }
+
+// dodaj minimalne obroty

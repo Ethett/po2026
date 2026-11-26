@@ -12,6 +12,6 @@ public class Sprzeglo extends Komponent {
     }
 
     public void zwolnij() {
-        stanSprzegla =false;
+        stanSprzegla = false;
     }
 }
