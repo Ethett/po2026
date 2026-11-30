@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: festival-postgres
+    environment:
+      POSTGRES_DB: festival_db
+      POSTGRES_USER: festival_user
+      POSTGRES_PASSWORD: festival_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
