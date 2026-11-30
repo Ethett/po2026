@@ -30,7 +30,7 @@ Aplikacja webowa wspierająca organizację festiwali muzycznych i wieloscenowych
 
 | Warstwa | Technologia |
 | :--- | :--- |
-| **Backend** | Java 21, Spring Boot (Spring Web, Spring Data JPA, Spring Security, Validation) |
+| **Backend** | Java 27, Spring Boot 4.2 (Spring Web, Spring Data JPA, Spring Security, Validation) |
 | **Frontend** | HTML5, Thymeleaf, Tailwind CSS, JavaScript (obsługa skanera QR) |
 | **Baza danych** | PostgreSQL 16 (uruchamiana w kontenerze Docker) |
 | **Narzędzia** | Maven, Docker Compose, Cloudflare Tunnel (testy mobilne HTTPS) |
@@ -40,7 +40,7 @@ Aplikacja webowa wspierająca organizację festiwali muzycznych i wieloscenowych
 ## 📋 Wymagania wstępne
 
 Przed uruchomieniem projektu upewnij się, że masz zainstalowane:
-* **Java JDK 21**
+* **Java JDK 27** (zgodnie z `pom.xml`)
 * **Docker Desktop** (uruchomiony w tle)
 * **Git**
 * *(Opcjonalnie)* **cloudflared** — do testowania skanera QR na smartfonie przez HTTPS
@@ -51,7 +51,7 @@ Przed uruchomieniem projektu upewnij się, że masz zainstalowane:
 
 ### 1. Sklonuj repozytorium
 ```bash
-git clone [https://github.com/TWOJ_NICK/festival-manager.git](https://github.com/TWOJ_NICK/festival-manager.git)
+git clone https://github.com/TWOJ_NICK/festival-manager.git
 cd festival-manager
 ```
 
@@ -82,7 +82,25 @@ Wejdź pod adres:
 ```text
 http://localhost:8080
 ```
-> **Logowanie (Spring Security):** Jeśli w `application.properties` nie ustawiono własnych danych logowania, domyślny login to `user`, a jednorazowe hasło generowane przy starcie znajduje się w logach konsoli (`Using generated security password: ...`).
+> **Logowanie (Spring Security):** Domyślne dane logowania deweloperskie ustawione w `src/main/resources/application.properties` to login `admin` i hasło `admin`. (Jeśli usuniesz je z konfiguracji, Spring wygeneruje jednorazowe hasło dla użytkownika `user` w logach konsoli.)
+
+### 5. Uruchom testy automatyczne
+Przy uruchomionym kontenerze PostgreSQL (`docker compose up -d`):
+
+**macOS / Linux:**
+```bash
+./mvnw test
+```
+
+**Windows (PowerShell / CMD):**
+```powershell
+mvnw.cmd test
+```
+
+Opcjonalnie możesz sprawdzić połączenie z bazą bezpośrednio w kontenerze:
+```bash
+docker exec -it festival-postgres psql -U festival_user -d festival_db -c "\dt"
+```
 
 ---
 
@@ -130,5 +148,5 @@ Przeglądarki mobilne wymagają połączenia `HTTPS`, aby udostępnić aparat te
 
 ## 👥 Autorzy
 
-* **Kamil Kwiatkowski** ([@Ethett](https://github.com/nick1))
-* **Mateusz Szymkiewicz** ([@Gniewusik](https://github.com/nick2))
+* **Kamil Kwiatkowski** ([@Ethett](https://github.com/Ethett))
+* **Mateusz Szymkiewicz** ([@Gniewusik](https://github.com/Gniewusik))
