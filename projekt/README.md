@@ -15,14 +15,16 @@ Aplikacja webowa wspierająca organizację festiwali muzycznych i wieloscenowych
 
 ### 2. Moduł Akredytacji i Kontroli Dostępu
 * **Profile artystów i ekip:** Zarządzanie składem zespołów, obsługą techniczną, mediami oraz przesyłaniem riderów technicznych.
-* **Dynamiczne strefy dostępu:** Generowanie identyfikatorów (kodów QR) powiązanych z konkretnymi strefami (np. `BACKSTAGE`, `PRESS`, `VIP`), ramami czasowymi oraz limitami pojemności strefy.
+* **Dynamiczne strefy dostępu:** Generowanie identyfikatorów (kodów QR) powiązanych z konkretnymi strefami (np. `STAGE`, `FOH`, `BACKSTAGE`, `PHOTO_PIT`, `PRESS`, `VIP`), ramami czasowymi oraz limitami pojemności strefy.
 * **Mobilny skaner bramkowy:** Responsywny widok dla pracowników ochrony umożliwiający skanowanie kodów QR aparatem w telefonie, weryfikację uprawnień w czasie rzeczywistym i zapis logów wejść.
 
 ### 3. Role w systemie
-* **Koordynator Line-upu** — konfiguracja festiwalu, scen, stref oraz układanie harmonogramu.
-* **Manager Artysty** — uzupełnianie składu zespołu, listy ekipy technicznej i podgląd slotów.
-* **Koordynator Akredytacji** — wystawianie i unieważnianie identyfikatorów oraz przypisywanie uprawnień do stref.
-* **Pracownik Ochrony** — weryfikacja akredytacji na bramkach stref.
+* **Koordynator Line-upu** — konfiguracja festiwalu, scen, stref oraz układanie harmonogramu i obsługa opóźnień.
+* **Manager Artysty** — uzupełnianie składu zespołu, przesyłanie ridera technicznego i listy ekipy, podgląd slotów oraz własnej akredytacji QR.
+* **Obsługa techniczna sceny** *(dźwiękowcy, realizatorzy, stagehandzi)* — podgląd harmonogramu sceny (z buforami *soundcheck/changeover*), przeglądanie riderów technicznych oraz wyświetlanie własnej akredytacji QR (np. dostęp do stref `STAGE`, `FOH`, `BACKSTAGE`).
+* **Fotograf / Media** — podgląd harmonogramu występów oraz wyświetlanie własnej akredytacji QR uprawniającej do wejścia na scenę lub do fosy (`STAGE`, `PHOTO_PIT`, `PRESS`) w wyznaczonych ramach czasowych.
+* **Koordynator Akredytacji** — wystawianie i unieważnianie identyfikatorów, przypisywanie uprawnień do stref oraz podgląd logów wejść i obłożenia stref.
+* **Pracownik Ochrony** — skanowanie i weryfikacja akredytacji na bramkach stref.
 
 ---
 
