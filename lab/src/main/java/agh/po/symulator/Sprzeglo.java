@@ -1,10 +1,10 @@
-package symulator;
+package agh.po.symulator;
 
 public class Sprzeglo extends Komponent {
     private boolean stanSprzegla;
 
 
-    Boolean getStanSprzegla() {
+    public boolean getStanSprzegla() {
         return stanSprzegla;
     }
     public void wcisnij() {
