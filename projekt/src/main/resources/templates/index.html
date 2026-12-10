@@ -6,10 +6,60 @@
     <title>Festival Manager</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center">
-<div class="bg-slate-800 p-8 rounded-xl shadow-lg text-center max-w-md">
-    <h1 class="text-3xl font-bold text-indigo-400 mb-2">Festival Manager</h1>
-    <p class="text-slate-300" th:text="${message}">Domyślny tekst</p>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-6">
+<div class="bg-slate-800 p-8 rounded-2xl shadow-xl max-w-2xl w-full border border-slate-700">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-3xl font-bold text-indigo-400">Festival Manager</h1>
+            <p class="text-slate-300 mt-1" th:text="${message}">Status systemu</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            PostgreSQL OK
+        </span>
+    </div>
+
+    <div class="mb-6 bg-slate-900/60 p-4 rounded-xl border border-slate-700" th:if="${!#lists.isEmpty(festivals)}">
+        <p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Aktywny festiwal z bazy</p>
+        <div th:each="festival : ${festivals}">
+            <p class="text-lg font-semibold text-white" th:text="${festival.name}">Nazwa festiwalu</p>
+            <p class="text-sm text-slate-400">
+                <span th:text="${festival.location}">Lokalizacja</span> ·
+                <span th:text="${festival.startDate}">Start</span> –
+                <span th:text="${festival.endDate}">Koniec</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700">
+            <p class="text-2xl font-bold text-indigo-300" th:text="${stageCount}">0</p>
+            <p class="text-xs text-slate-400 mt-1">Sceny</p>
+        </div>
+        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700">
+            <p class="text-2xl font-bold text-indigo-300" th:text="${artistCount}">0</p>
+            <p class="text-xs text-slate-400 mt-1">Artyści</p>
+        </div>
+        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700">
+            <p class="text-2xl font-bold text-indigo-300" th:text="${slotCount}">0</p>
+            <p class="text-xs text-slate-400 mt-1">Sloty</p>
+        </div>
+        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700">
+            <p class="text-2xl font-bold text-indigo-300" th:text="${zoneCount}">0</p>
+            <p class="text-xs text-slate-400 mt-1">Strefy dostępu</p>
+        </div>
+        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700">
+            <p class="text-2xl font-bold text-emerald-300" th:text="${badgeCount}">0</p>
+            <p class="text-xs text-slate-400 mt-1">Akredytacje QR</p>
+        </div>
+        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700">
+            <p class="text-2xl font-bold text-emerald-300" th:text="${logCount}">0</p>
+            <p class="text-xs text-slate-400 mt-1">Logi wejść</p>
+        </div>
+        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700 col-span-2">
+            <p class="text-2xl font-bold text-amber-300" th:text="${userCount}">0</p>
+            <p class="text-xs text-slate-400 mt-1">Konta użytkowników (6 ról)</p>
+        </div>
+    </div>
 </div>
 </body>
 </html>

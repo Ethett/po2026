@@ -18,7 +18,8 @@
 
 <BorderPane prefHeight="600.0" prefWidth="1000.0"
             xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1">
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="agh.po.symulatorgui.SamochodController">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10.0"
@@ -74,8 +75,9 @@
                                         </GridPane>
                                         <HBox spacing="8.0">
                                             <children>
-                                                <Button fx:id="startButton" maxWidth="1.7976931348623157E308" text="Włącz" HBox.hgrow="ALWAYS" />
-                                                <Button fx:id="stopButton" maxWidth="1.7976931348623157E308" text="Wyłącz" HBox.hgrow="ALWAYS" />
+                                                <Button fx:id="startButton" maxWidth="1.7976931348623157E308" text="Włącz" HBox.hgrow="ALWAYS" onAction="#onStartButton"/>
+
+                                                <Button fx:id="stopButton" maxWidth="1.7976931348623157E308" text="Wyłącz" HBox.hgrow="ALWAYS" onAction="#onStopButton"/>
                                             </children>
                                         </HBox>
                                     </children>
@@ -111,8 +113,8 @@
                                         </GridPane>
                                         <HBox spacing="8.0">
                                             <children>
-                                                <Button fx:id="gearUpButton" maxWidth="1.7976931348623157E308" text="Zwiększ bieg" HBox.hgrow="ALWAYS" />
-                                                <Button fx:id="gearDownButton" maxWidth="1.7976931348623157E308" text="Zmniejsz bieg" HBox.hgrow="ALWAYS" />
+                                                <Button fx:id="gearUpButton" maxWidth="1.7976931348623157E308" text="Zwiększ bieg" HBox.hgrow="ALWAYS" onAction="#ongearUpButton"/>
+                                                <Button fx:id="gearDownButton" maxWidth="1.7976931348623157E308" text="Zmniejsz bieg" HBox.hgrow="ALWAYS" onAction="#ongearDownButton"  />
                                             </children>
                                         </HBox>
                                     </children>
@@ -148,8 +150,8 @@
                                         </GridPane>
                                         <HBox spacing="8.0">
                                             <children>
-                                                <Button fx:id="gasUpButton" maxWidth="1.7976931348623157E308" text="Dodaj gazu" HBox.hgrow="ALWAYS" />
-                                                <Button fx:id="gasDownButton" maxWidth="1.7976931348623157E308" text="Ujmij gazu" HBox.hgrow="ALWAYS" />
+                                                <Button fx:id="gasUpButton" maxWidth="1.7976931348623157E308" text="Dodaj gazu" HBox.hgrow="ALWAYS" onAction="#ongasUpButton"/>
+                                                <Button fx:id="gasDownButton" maxWidth="1.7976931348623157E308" text="Ujmij gazu" HBox.hgrow="ALWAYS" onAction="#ongasDownButton"/>
                                             </children>
                                         </HBox>
                                     </children>
@@ -185,8 +187,8 @@
                                         </GridPane>
                                         <HBox spacing="8.0">
                                             <children>
-                                                <Button fx:id="clutchPressButton" maxWidth="1.7976931348623157E308" text="Wciśnij" HBox.hgrow="ALWAYS" />
-                                                <Button fx:id="clutchReleaseButton" maxWidth="1.7976931348623157E308" text="Zwolnij" HBox.hgrow="ALWAYS" />
+                                                <Button fx:id="clutchPressButton" maxWidth="1.7976931348623157E308" text="Wciśnij" HBox.hgrow="ALWAYS" onAction="#clutchPressButton"/>
+                                                <Button fx:id="clutchReleaseButton" maxWidth="1.7976931348623157E308" text="Zwolnij" HBox.hgrow="ALWAYS" onAction="#clutchReleaseButton" />
                                             </children>
                                         </HBox>
                                     </children>

@@ -5,6 +5,7 @@ public class Main {
         Samochod auto1 = new Samochod();
         auto1.wlacz();
 
+
         try {
             auto1.zwiekszBieg();
         } catch (IllegalStateException e) {
