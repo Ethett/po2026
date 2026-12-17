@@ -6,9 +6,15 @@ public class Silnik extends Komponent {
     private int obroty = 0;
 
     public Silnik() {
+        super("Silnik 2.0", 150, 5000);
     }
 
     public Silnik(int maxObroty) {
+        this("Silnik 2.0", 150, 5000, maxObroty);
+    }
+
+    public Silnik(String nazwa, int waga, int cena, int maxObroty) {
+        super(nazwa, waga, cena);
         if (maxObroty < minObroty) {
             throw new IllegalArgumentException("Maksymalne obroty nie mogą być mniejsze niż " + minObroty);
         }

@@ -7,6 +7,23 @@ public class Komponent {
     private int waga;
     private int cena;
 
+    public Komponent() {
+    }
+
+    public Komponent(String nazwa, int waga, int cena) {
+        this.nazwa = nazwa;
+        this.waga = waga;
+        this.cena = cena;
+    }
+
+    public Komponent(String producent, String model, String nazwa, int waga, int cena) {
+        this.producent = producent;
+        this.model = model;
+        this.nazwa = nazwa;
+        this.waga = waga;
+        this.cena = cena;
+    }
+
     public String getNazwa() {
         return nazwa;
     }

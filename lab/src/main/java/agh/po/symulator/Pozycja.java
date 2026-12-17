@@ -46,4 +46,8 @@ public class Pozycja {
             this.y += (dy / odleglosc) * droga;
         }
     }
+
+    public boolean rowna(Pozycja inna) {
+        return this.x == inna.x && this.y == inna.y;
+    }
 }
