@@ -1,0 +1,70 @@
+@startuml
+autonumber
+skinparam shadowing false
+
+title Sekwencja: Zaplanuj slot występu na scenie (UC_Schedule + UC_Conflict)
+
+actor "Koordynator\nLine-upu" as Booker
+boundary "ScheduleController\n(Spring MVC)" as Ctrl
+control "ScheduleService" as Svc
+entity "StageRepository" as StageRepo
+entity "ArtistRepository" as ArtistRepo
+entity "PerformanceSlotRepository" as SlotRepo
+
+Booker -> Ctrl : POST /schedule/slots\n(stageId, artistId, startTime, endTime,\nsoundcheckMin, changeoverMin)
+activate Ctrl
+
+Ctrl -> Svc : scheduleSlot(stageId, artistId, slotData)
+activate Svc
+
+Svc -> StageRepo : findById(stageId)
+activate StageRepo
+StageRepo --> Svc : stage
+deactivate StageRepo
+
+Svc -> ArtistRepo : findWithMembersById(artistId)
+activate ArtistRepo
+ArtistRepo --> Svc : artist (wraz ze składem Person)
+deactivate ArtistRepo
+
+Svc -> Svc : newSlot = new PerformanceSlot(stage, artist, slotData, DRAFT)
+
+group Weryfikacja konfliktów na tej samej scenie (z buforami)
+  Svc -> SlotRepo : findActiveByStageAndDate(stageId, date)
+  activate SlotRepo
+  SlotRepo --> Svc : stageSlots
+  deactivate SlotRepo
+
+  loop dla każdego existingSlot w stageSlots
+    Svc -> Svc : newSlot.overlapsWith(existingSlot)\n[uwzględnia soundcheck i changeover]
+  end
+end
+
+group Weryfikacja kolizji dla muzyków na innych scenach
+  Svc -> SlotRepo : findActiveByMembersAndDate(artist.getMembers(), date)
+  activate SlotRepo
+  SlotRepo --> Svc : memberSlots
+  deactivate SlotRepo
+
+  loop dla każdego memberSlot w memberSlots
+    Svc -> Svc : newSlot.overlapsWithTransition(memberSlot, transitionMin)
+  end
+end
+
+alt wykryto konflikt czasowy na scenie lub u muzyka
+  Svc --> Ctrl : throw ScheduleConflictException(listaKonfliktów)
+  Ctrl --> Booker : 409 / formularz z komunikatem o konfliktach
+else brak konfliktów
+  Svc -> SlotRepo : save(newSlot)
+  activate SlotRepo
+  SlotRepo --> Svc : savedSlot
+  deactivate SlotRepo
+
+  Svc --> Ctrl : savedSlot
+  Ctrl --> Booker : 302 Redirect /schedule\n(zaktualizowany harmonogram scen)
+end
+
+deactivate Svc
+deactivate Ctrl
+
+@enduml

@@ -14,17 +14,17 @@ Aplikacja webowa wspierająca organizację festiwali muzycznych i wieloscenowych
 * **Zarządzanie opóźnieniami na żywo:** Zmiana statusu występu (`DRAFT`, `CONFIRMED`, `DELAYED`, `CANCELLED`) i sygnalizowanie kaskadowych przesunięć na scenie.
 
 ### 2. Moduł Akredytacji i Kontroli Dostępu
-* **Profile artystów i ekip:** Zarządzanie składem zespołów, obsługą techniczną, mediami oraz przesyłaniem riderów technicznych.
-* **Dynamiczne strefy dostępu:** Generowanie identyfikatorów (kodów QR) powiązanych z konkretnymi strefami (np. `STAGE`, `FOH`, `BACKSTAGE`, `PHOTO_PIT`, `PRESS`, `VIP`), ramami czasowymi oraz limitami pojemności strefy.
-* **Mobilny skaner bramkowy:** Responsywny widok dla pracowników ochrony umożliwiający skanowanie kodów QR aparatem w telefonie, weryfikację uprawnień w czasie rzeczywistym i zapis logów wejść.
+* **Profile artystów i ekip:** Zarządzanie składem zespołów, obsługą techniczną, mediami oraz riderami technicznymi.
+* **Dynamiczne strefy dostępu:** Generowanie identyfikatorów (tokenów / kodów QR) powiązanych z konkretnymi strefami (`STAGE`, `FOH`, `BACKSTAGE`, `PHOTO_PIT`, `PRESS`, `VIP`), ramami czasowymi oraz limitami pojemności strefy.
+* **Widok bramkowy ochrony:** Weryfikacja akredytacji na wybranej strefie w czasie rzeczywistym i zapis logów wejść.
 
 ### 3. Role w systemie
 * **Koordynator Line-upu** — konfiguracja festiwalu, scen, stref oraz układanie harmonogramu i obsługa opóźnień.
-* **Manager Artysty** — uzupełnianie składu zespołu, przesyłanie ridera technicznego i listy ekipy, podgląd slotów oraz własnej akredytacji QR.
-* **Obsługa techniczna sceny** *(dźwiękowcy, realizatorzy, stagehandzi)* — podgląd harmonogramu sceny (z buforami *soundcheck/changeover*), przeglądanie riderów technicznych oraz wyświetlanie własnej akredytacji QR (np. dostęp do stref `STAGE`, `FOH`, `BACKSTAGE`).
-* **Fotograf / Media** — podgląd harmonogramu występów oraz wyświetlanie własnej akredytacji QR uprawniającej do wejścia na scenę lub do fosy (`STAGE`, `PHOTO_PIT`, `PRESS`) w wyznaczonych ramach czasowych.
+* **Manager Artysty** — uzupełnianie składu zespołu, ridera technicznego, podgląd slotów oraz własnej akredytacji.
+* **Obsługa techniczna sceny** *(dźwiękowcy, realizatorzy, stagehandzi)* — podgląd harmonogramu sceny (z buforami *soundcheck/changeover*), przeglądanie riderów technicznych oraz wyświetlanie własnej akredytacji.
+* **Fotograf / Media** — podgląd harmonogramu występów oraz wyświetlanie własnej akredytacji z dostępem czasowym do stref (`STAGE`, `PHOTO_PIT`, `PRESS`).
 * **Koordynator Akredytacji** — wystawianie i unieważnianie identyfikatorów, przypisywanie uprawnień do stref oraz podgląd logów wejść i obłożenia stref.
-* **Pracownik Ochrony** — skanowanie i weryfikacja akredytacji na bramkach stref.
+* **Pracownik Ochrony** — weryfikacja akredytacji na bramkach stref.
 
 ---
 
@@ -32,20 +32,19 @@ Aplikacja webowa wspierająca organizację festiwali muzycznych i wieloscenowych
 
 | Warstwa | Technologia |
 | :--- | :--- |
-| **Backend** | Java 27, Spring Boot 4.2 (Spring Web, Spring Data JPA, Spring Security, Validation) |
-| **Frontend** | HTML5, Thymeleaf, Tailwind CSS, JavaScript (obsługa skanera QR) |
-| **Baza danych** | PostgreSQL 16 (uruchamiana w kontenerze Docker) |
-| **Narzędzia** | Maven, Docker Compose, Cloudflare Tunnel (testy mobilne HTTPS) |
+| **Backend** | Java 27, Spring Boot 4.2 (tylko Spring Web MVC + Thymeleaf) |
+| **Dane** | Repozytoria w pamięci (`InMemoryRepository` na `Map<Long, T>`) — bez zewnętrznej bazy danych |
+| **Frontend** | HTML5, Thymeleaf, Tailwind CSS |
+| **Testy i budowanie** | JUnit 5, Maven |
 
 ---
 
 ## 📋 Wymagania wstępne
 
-Przed uruchomieniem projektu upewnij się, że masz zainstalowane:
 * **Java JDK 27** (zgodnie z `pom.xml`)
-* **Docker Desktop** (uruchomiony w tle)
 * **Git**
-* *(Opcjonalnie)* **cloudflared** — do testowania skanera QR na smartfonie przez HTTPS
+
+*(Nie jest wymagany Docker ani żadna zewnętrzna baza danych — dane startowe ładują się automatycznie do pamięci przy uruchomieniu aplikacji.)*
 
 ---
 
@@ -57,16 +56,7 @@ git clone https://github.com/TWOJ_NICK/festival-manager.git
 cd festival-manager
 ```
 
-### 2. Uruchom bazę danych PostgreSQL w Dockerze
-```bash
-docker compose up -d
-```
-Sprawdź, czy kontener `festival-postgres` działa poprawnie:
-```bash
-docker ps
-```
-
-### 3. Uruchom aplikację Spring Boot
+### 2. Uruchom aplikację
 Możesz uruchomić klasę `FestivalManagerApplication` bezpośrednio z IntelliJ IDEA lub z terminala:
 
 **macOS / Linux:**
@@ -79,16 +69,13 @@ Możesz uruchomić klasę `FestivalManagerApplication` bezpośrednio z IntelliJ 
 mvnw.cmd spring-boot:run
 ```
 
-### 4. Otwórz aplikację w przeglądarce
+### 3. Otwórz aplikację w przeglądarce
 Wejdź pod adres:
 ```text
 http://localhost:8080
 ```
-> **Logowanie (Spring Security):** Domyślne dane logowania deweloperskie ustawione w `src/main/resources/application.properties` to login `admin` i hasło `admin`. (Jeśli usuniesz je z konfiguracji, Spring wygeneruje jednorazowe hasło dla użytkownika `user` w logach konsoli.)
 
-### 5. Uruchom testy automatyczne
-Przy uruchomionym kontenerze PostgreSQL (`docker compose up -d`):
-
+### 4. Uruchom testy automatyczne
 **macOS / Linux:**
 ```bash
 ./mvnw test
@@ -98,24 +85,6 @@ Przy uruchomionym kontenerze PostgreSQL (`docker compose up -d`):
 ```powershell
 mvnw.cmd test
 ```
-
-Opcjonalnie możesz sprawdzić połączenie z bazą bezpośrednio w kontenerze:
-```bash
-docker exec -it festival-postgres psql -U festival_user -d festival_db -c "\dt"
-```
-
----
-
-## 📱 Testowanie na telefonie (HTTPS przez Cloudflare Tunnel)
-
-Przeglądarki mobilne wymagają połączenia `HTTPS`, aby udostępnić aparat telefonu do skanowania kodów QR. Aby wystawić lokalnie działającą aplikację do internetu bez publicznego adresu IP:
-
-1. Upewnij się, że aplikacja działa lokalnie na porcie `8080`.
-2. Uruchom tunel w osobnym oknie terminala:
-   ```bash
-   cloudflared tunnel --url http://localhost:8080
-   ```
-3. Otwórz wygenerowany adres `https://*.trycloudflare.com` na smartfonie.
 
 ---
 
@@ -139,12 +108,12 @@ Przeglądarki mobilne wymagają połączenia `HTTPS`, aby udostępnić aparat te
 
 ## 🗺️ Plan realizacji (Roadmap)
 
-- [x] Inicjalizacja projektu (Spring Boot, Thymeleaf, Tailwind CSS, Docker + PostgreSQL)
-- [ ] Model domenowy i encje JPA (festiwal, sceny, sloty, artyści, osoby, akredytacje, strefy)
-- [ ] Silnik harmonogramu i walidacja konfliktów czasowych
-- [ ] Konfiguracja ról użytkowników (Spring Security)
-- [ ] Moduł generowania akredytacji i przypisywania stref dostępu
-- [ ] Mobilny widok skanera QR na bramkach i logi wejść
+- [x] Inicjalizacja projektu (odchudzony Spring Boot + Thymeleaf + Tailwind CSS)
+- [x] Model domenowy (czysta Java) i repozytoria `InMemory` z danymi startowymi
+- [ ] Proste przełączanie roli / logowanie w sesji HTTP (`AuthService`)
+- [ ] Silnik harmonogramu i walidacja konfliktów czasowych (`ScheduleService`) + widoki line-upu
+- [ ] Moduł akredytacji (`AccreditationService`) i weryfikacji na bramkach (`AccessControlService`) + widoki ochrony
+- [ ] Testy jednostkowe dla serwisów i finalna integracja
 
 ---
 

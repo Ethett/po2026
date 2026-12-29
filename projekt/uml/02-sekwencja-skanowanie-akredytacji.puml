@@ -1,0 +1,76 @@
+@startuml
+autonumber
+skinparam shadowing false
+
+title Sekwencja: Skanowanie i weryfikacja akredytacji na bramce (UC_Scan)
+
+actor "Pracownik\nOchrony" as Security
+boundary "ScannerView\n(JS / Kamera QR)" as UI
+control "AccessControlController" as Ctrl
+control "AccessControlService" as Svc
+entity "AccessZoneRepository" as ZoneRepo
+entity "BadgeRepository" as BadgeRepo
+entity "AccessLogRepository" as LogRepo
+
+Security -> UI : Zeskanuj kod QR na bramce strefy (zoneId)
+activate UI
+
+UI -> Ctrl : POST /api/access/verify\n{qrCodeToken, zoneId}
+activate Ctrl
+
+Ctrl -> Svc : verifyAndLogAccess(qrCodeToken, zoneId, guardId)
+activate Svc
+
+Svc -> ZoneRepo : findById(zoneId)
+activate ZoneRepo
+ZoneRepo --> Svc : zone
+deactivate ZoneRepo
+
+Svc -> BadgeRepo : findByQrCodeToken(qrCodeToken)
+activate BadgeRepo
+BadgeRepo --> Svc : optionalBadge
+deactivate BadgeRepo
+
+alt brak akredytacji dla kodu QR
+  Svc -> Svc : decision = DENIED_INVALID_QR
+else akredytacja unieważniona lub wygasła (!badge.isActive())
+  Svc -> Svc : decision = DENIED_REVOKED
+else brak przypisanej strefy (!badge.hasZonePermission(zone))
+  Svc -> Svc : decision = DENIED_NO_ZONE_PERMISSION
+else poza dozwolonymi ramami czasowymi (!badge.isValidForZoneAt(zone, now))
+  Svc -> Svc : decision = DENIED_OUTSIDE_TIME_WINDOW
+else uprawnienia poprawne — sprawdzenie limitu pojemności strefy
+  Svc -> LogRepo : countCurrentOccupancy(zoneId)
+  activate LogRepo
+  LogRepo --> Svc : currentOccupancy
+  deactivate LogRepo
+
+  alt !zone.hasFreeCapacity(currentOccupancy)
+    Svc -> Svc : decision = DENIED_ZONE_FULL
+  else wolne miejsca w strefie
+    Svc -> Svc : decision = GRANTED
+  end
+end
+
+group Rejestracja próby wejścia (UC_LogEntry)
+  Svc -> LogRepo : save(new AccessLog(badge, zone, guard, now, decision))
+  activate LogRepo
+  LogRepo --> Svc : savedLog
+  deactivate LogRepo
+end
+
+Svc --> Ctrl : AccessVerificationResult(decision, personName, zoneName)
+deactivate Svc
+
+Ctrl --> UI : 200 OK (JSON z decyzją i danymi osoby)
+deactivate Ctrl
+
+alt decision == GRANTED
+  UI --> Security : Zielony ekran: WEJŚCIE DOZWOLONE\n(imię, nazwisko, kategoria, strefa)
+else odmowa dostępu
+  UI --> Security : Czerwony ekran: ODMOWA DOSTĘPU\n(powód z AccessDecision)
+end
+
+deactivate UI
+
+@enduml

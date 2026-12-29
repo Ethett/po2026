@@ -14,12 +14,12 @@
             <p class="text-slate-300 mt-1" th:text="${message}">Status systemu</p>
         </div>
         <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-            PostgreSQL OK
+            In-Memory OK
         </span>
     </div>
 
     <div class="mb-6 bg-slate-900/60 p-4 rounded-xl border border-slate-700" th:if="${!#lists.isEmpty(festivals)}">
-        <p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Aktywny festiwal z bazy</p>
+        <p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Aktywny festiwal</p>
         <div th:each="festival : ${festivals}">
             <p class="text-lg font-semibold text-white" th:text="${festival.name}">Nazwa festiwalu</p>
             <p class="text-sm text-slate-400">

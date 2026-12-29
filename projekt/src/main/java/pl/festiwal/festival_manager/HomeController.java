@@ -46,7 +46,7 @@ public class HomeController {
 
     @GetMapping("/")
     public String home(Model model) {
-        model.addAttribute("message", "Połączenie z PostgreSQL i encje JPA działają poprawnie!");
+        model.addAttribute("message", "Aplikacja działa w trybie In-Memory (bez bazy danych)!");
         model.addAttribute("festivals", festivalRepository.findAll());
         model.addAttribute("stageCount", stageRepository.count());
         model.addAttribute("artistCount", artistRepository.count());

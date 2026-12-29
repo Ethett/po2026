@@ -1,0 +1,209 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Użytkownicy i Profile" {
+  enum Role {
+    LINEUP_COORDINATOR
+    ARTIST_MANAGER
+    STAGE_CREW
+    PHOTOGRAPHER
+    ACCREDITATION_COORDINATOR
+    SECURITY
+  }
+
+  enum PersonCategory {
+    MUSICIAN
+    MANAGER
+    STAGE_TECH
+    SOUND_ENGINEER
+    PHOTOGRAPHER
+    PRESS
+    VIP
+  }
+
+  class UserAccount {
+    - id: Long
+    - email: String
+    - passwordHash: String
+    - role: Role
+    - enabled: boolean
+    + hasRole(role: Role): boolean
+  }
+
+  class Person {
+    - id: Long
+    - firstName: String
+    - lastName: String
+    - phone: String
+    - category: PersonCategory
+    + getFullName(): String
+  }
+}
+
+package "Moduł Line-upu i Scen" {
+  enum SlotStatus {
+    DRAFT
+    CONFIRMED
+    DELAYED
+    CANCELLED
+  }
+
+  class Festival {
+    - id: Long
+    - name: String
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - location: String
+    + isWithinDates(dateTime: LocalDateTime): boolean
+  }
+
+  class Stage {
+    - id: Long
+    - name: String
+    - capacity: int
+    - defaultChangeoverMinutes: int
+  }
+
+  class Artist {
+    - id: Long
+    - name: String
+    - genre: String
+    - bio: String
+    + getMembers(): Set<Person>
+  }
+
+  class TechnicalRider {
+    - id: Long
+    - stagePlotUrl: String
+    - soundRequirements: String
+    - lightingRequirements: String
+    - uploadedAt: LocalDateTime
+  }
+
+  class PerformanceSlot {
+    - id: Long
+    - startTime: LocalDateTime
+    - endTime: LocalDateTime
+    - soundcheckMinutes: int
+    - changeoverMinutes: int
+    - delayMinutes: int
+    - status: SlotStatus
+    + getEffectiveStart(): LocalDateTime
+    + getEffectiveEnd(): LocalDateTime
+    + overlapsWith(other: PerformanceSlot): boolean
+    + overlapsWithTransition(other: PerformanceSlot, transitionMin: int): boolean
+    + applyDelay(minutes: int): void
+  }
+}
+
+package "Moduł Akredytacji i Kontroli Dostępu" {
+  enum ZoneType {
+    STAGE
+    FOH
+    BACKSTAGE
+    PHOTO_PIT
+    PRESS
+    VIP
+  }
+
+  enum BadgeStatus {
+    ACTIVE
+    REVOKED
+    EXPIRED
+  }
+
+  enum AccessDecision {
+    GRANTED
+    DENIED_INVALID_QR
+    DENIED_REVOKED
+    DENIED_NO_ZONE_PERMISSION
+    DENIED_OUTSIDE_TIME_WINDOW
+    DENIED_ZONE_FULL
+  }
+
+  class AccessZone {
+    - id: Long
+    - name: String
+    - type: ZoneType
+    - maxCapacity: int
+    + hasFreeCapacity(currentOccupancy: int): boolean
+  }
+
+  class AccreditationBadge {
+    - id: Long
+    - qrCodeToken: String
+    - status: BadgeStatus
+    - issuedAt: LocalDateTime
+    + isActive(): boolean
+    + revoke(): void
+    + hasZonePermission(zone: AccessZone): boolean
+    + isValidForZoneAt(zone: AccessZone, moment: LocalDateTime): boolean
+  }
+
+  class ZonePermission {
+    - id: Long
+    - validFrom: LocalDateTime
+    - validTo: LocalDateTime
+    + isValidAt(moment: LocalDateTime): boolean
+  }
+
+  class AccessLog {
+    - id: Long
+    - scannedAt: LocalDateTime
+    - decision: AccessDecision
+    - notes: String
+  }
+}
+
+package "Serwisy domenowe" {
+  class ScheduleService {
+    + scheduleSlot(stageId: Long, artistId: Long, slot: PerformanceSlot): PerformanceSlot
+    + validateConflicts(slot: PerformanceSlot, members: Set<Person>): List<String>
+    + reportDelay(slotId: Long, delayMinutes: int): List<PerformanceSlot>
+  }
+
+  class AccessControlService {
+    + verifyAndLogAccess(qrCodeToken: String, zoneId: Long, guardId: Long): AccessLog
+    + getCurrentZoneOccupancy(zoneId: Long): int
+  }
+}
+
+' Relacje - Użytkownicy i Profile
+UserAccount "0..1" -- "1" Person : reprezentuje
+UserAccount --> Role
+Person --> PersonCategory
+
+' Relacje - Moduł Line-upu i Scen
+Festival "1" *-- "1..*" Stage : zawiera
+Stage "1" *-- "0..*" PerformanceSlot : harmonogram
+Artist "1" -- "0..*" PerformanceSlot : występuje w
+Artist "1" *-- "0..1" TechnicalRider : posiada
+Artist "0..*" o-- "1..*" Person : skład i ekipa
+Artist "0..*" -- "0..1" UserAccount : zarządzany przez
+PerformanceSlot --> SlotStatus
+
+' Relacje - Moduł Akredytacji i Kontroli Dostępu
+Festival "1" *-- "1..*" AccessZone : definiuje
+Stage "0..1" -- "0..*" AccessZone : przypisane strefy
+Person "1" -- "0..*" AccreditationBadge : posiada
+AccreditationBadge "1" *-- "1..*" ZonePermission : uprawnienia
+AccessZone "1" -- "0..*" ZonePermission : dotyczy
+AccreditationBadge "0..1" -- "0..*" AccessLog : historia skanów
+AccessZone "1" -- "0..*" AccessLog : bramka strefy
+UserAccount "1" -- "0..*" AccessLog : skanował (ochrona)
+AccessZone --> ZoneType
+AccreditationBadge --> BadgeStatus
+AccessLog --> AccessDecision
+
+' Zależności serwisów
+ScheduleService ..> Stage
+ScheduleService ..> Artist
+ScheduleService ..> PerformanceSlot
+
+AccessControlService ..> AccreditationBadge
+AccessControlService ..> AccessZone
+AccessControlService ..> AccessLog
+
+@enduml
